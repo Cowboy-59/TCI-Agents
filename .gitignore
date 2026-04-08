@@ -1,0 +1,28 @@
+# Credentials - never commit
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Generated outputs
+outputs/reports/*.xlsx
+outputs/charts/*.png
+
+# ngrok
+ngrok.exe
+ngrok.zip
+
+# IDE
+.vscode/
+*.suo
+*.user
