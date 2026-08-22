@@ -8,7 +8,7 @@ from openpyxl.utils import get_column_letter
 from datetime import datetime
 import os
 
-OUTPUT_DIR = "c:/Claud_AI_Test/outputs/reports"
+OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "reports")
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -40,6 +40,7 @@ def _autofit(ws):
 
 
 def _filename(label: str) -> str:
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
     ts = datetime.now().strftime("%Y%m%d_%H%M")
     return os.path.join(OUTPUT_DIR, f"{label}_{ts}.xlsx")
 

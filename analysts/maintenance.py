@@ -2,8 +2,6 @@
 Fleet Maintenance analyst queries against TFW_TEST2.
 All public functions return structured dicts ready for English formatting or export.
 """
-import sys
-sys.path.insert(0, 'c:/Claud_AI_Test')
 import db
 from datetime import datetime, date
 

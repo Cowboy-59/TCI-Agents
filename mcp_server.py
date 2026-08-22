@@ -1,9 +1,13 @@
 import json
+import os
 import re
 from mcp.server.fastmcp import FastMCP
 import db
 
-mcp = FastMCP("MSSQL Server", host="127.0.0.1", port=8765)
+MCP_HOST = os.getenv("MCP_HOST", "127.0.0.1")
+MCP_PORT = int(os.getenv("MCP_PORT", "8765"))
+
+mcp = FastMCP("MSSQL Server", host=MCP_HOST, port=MCP_PORT)
 
 FORBIDDEN_SQL_KEYWORDS = (
     "INSERT", "UPDATE", "DELETE", "MERGE", "CREATE", "DROP", "TRUNCATE",

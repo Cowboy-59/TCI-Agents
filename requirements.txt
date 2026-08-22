@@ -2,4 +2,6 @@ fastapi
 uvicorn[standard]
 pyodbc
 python-dotenv
-mcp
+mcp==1.28.1
+openpyxl
+matplotlib

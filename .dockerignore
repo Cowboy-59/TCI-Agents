@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.example
+.mcp.json
+__pycache__/
+*.pyc
+.venv/
+venv/
+tools/
+outputs/
+*.log
+*.log.err
+README.md
+DEPLOY.md

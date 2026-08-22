@@ -1,0 +1,42 @@
+services:
+  mcp-mssql:
+    build: .
+    container_name: tci-mcp-mssql
+    restart: unless-stopped
+    command: ["python", "mcp_server.py"]
+    env_file:
+      - .env
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8765
+    ports:
+      # Bind to loopback only — matches the current native setup where
+      # the server is reachable at 127.0.0.1:8765 and nowhere else.
+      - "127.0.0.1:8765:8765"
+
+  mcp-analyst:
+    build: .
+    container_name: tci-mcp-analyst
+    restart: unless-stopped
+    command: ["python", "mcp_analyst.py"]
+    env_file:
+      - .env
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8767
+    ports:
+      - "127.0.0.1:8767:8767"
+    volumes:
+      # Excel/chart exports land here so they survive container restarts
+      # and are reachable from the host filesystem.
+      - ./outputs:/app/outputs
+
+  api:
+    build: .
+    container_name: tci-api
+    restart: unless-stopped
+    command: ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8000:8000"

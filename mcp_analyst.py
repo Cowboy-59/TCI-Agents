@@ -7,18 +7,22 @@ Database keys: 'tfw' = TFW_TEST2 (maintenance), 'tmw' = TMW_Test (operations)
 Unit numbers: tractors = 3-4 digits, trailers = 3-5 digits, no letters.
 """
 import json
-import sys
-sys.path.insert(0, 'c:/Claud_AI_Test')
+import os
 
 from mcp.server.fastmcp import FastMCP
 from analysts import maintenance, operations, excel_builder, chart_builder
 
+MCP_HOST = os.getenv("MCP_HOST", "127.0.0.1")
+MCP_PORT = int(os.getenv("MCP_PORT", "8767"))
+
 mcp = FastMCP(
     "Fleet DBA Analyst",
-    description=(
+    instructions=(
         "Plain-English analyst for TMW Suite (operations) and TFW Fleet Maintenance. "
         "Returns text summaries, Excel spreadsheets, and charts."
     ),
+    host=MCP_HOST,
+    port=MCP_PORT,
 )
 
 
@@ -465,4 +469,4 @@ def fleet_health_vs_ops() -> str:
 
 
 if __name__ == "__main__":
-    mcp.run()
+    mcp.run(transport="streamable-http")

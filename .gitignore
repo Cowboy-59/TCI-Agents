@@ -26,6 +26,9 @@ ngrok.zip
 tools/*.log
 tools/*.log.err
 
+# Personal Claude Code permission overrides (not shared)
+.claude/settings.local.json
+
 # IDE
 .vscode/
 *.suo

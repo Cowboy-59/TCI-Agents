@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__mssql__query_database",
+      "mcp__mssql__describe_table",
+      "mcp__mssql__list_tables",
+      "Bash(docker compose logs*)",
+      "Bash(docker compose ps*)",
+      "Bash(tasklist*)"
+    ]
+  }
+}
