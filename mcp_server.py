@@ -1,11 +1,22 @@
 import json
+import re
 from mcp.server.fastmcp import FastMCP
 import db
 
-mcp = FastMCP(
-    "MSSQL Server",
-    description="Query TFW_TEST2 and TMW_Test SQL Server databases. Use db_key='tfw' or db_key='tmw'.",
+mcp = FastMCP("MSSQL Server", host="127.0.0.1", port=8765)
+
+FORBIDDEN_SQL_KEYWORDS = (
+    "INSERT", "UPDATE", "DELETE", "MERGE", "CREATE", "DROP", "TRUNCATE",
+    "ALTER", "GRANT", "REVOKE", "DENY", "EXEC", "EXECUTE",
 )
+FORBIDDEN_SQL_PATTERN = re.compile(
+    r"\b(" + "|".join(FORBIDDEN_SQL_KEYWORDS) + r")\b", re.IGNORECASE
+)
+
+
+def contains_forbidden_keyword(sql: str) -> bool:
+    return bool(FORBIDDEN_SQL_PATTERN.search(sql))
+
 
 
 @mcp.tool()
@@ -58,6 +69,10 @@ def query_database(db_key: str, sql: str) -> str:
     """
     if not sql.strip().upper().startswith("SELECT"):
         return json.dumps({"error": "Only SELECT queries are allowed. Use execute_sql for writes."})
+    if contains_forbidden_keyword(sql):
+        return json.dumps({
+            "error": "Query contains a disallowed keyword (INSERT/UPDATE/DELETE/MERGE/CREATE/DROP/TRUNCATE/ALTER/GRANT/REVOKE/DENY/EXEC/EXECUTE)."
+        })
     try:
         result = db.run_query(db_key, sql)
         if "rows" in result and len(result["rows"]) > 200:
@@ -72,13 +87,18 @@ def query_database(db_key: str, sql: str) -> str:
 @mcp.tool()
 def execute_sql(db_key: str, sql: str) -> str:
     """
-    Execute any SQL statement: INSERT, UPDATE, DELETE, CREATE, etc.
-    Changes are permanent — use with care.
+    Execute a non-SELECT SQL statement.
+    INSERT, UPDATE, DELETE, MERGE, CREATE, DROP, TRUNCATE, ALTER, GRANT,
+    REVOKE, DENY, EXEC, and EXECUTE are disabled for tfw/tmw.
 
     Args:
         db_key: 'tfw' or 'tmw'
         sql: SQL statement to execute
     """
+    if contains_forbidden_keyword(sql):
+        return json.dumps({
+            "error": "INSERT, UPDATE, DELETE, MERGE, CREATE, DROP, TRUNCATE, ALTER, GRANT, REVOKE, DENY, EXEC, and EXECUTE are disabled against tfw/tmw."
+        })
     try:
         result = db.run_query(db_key, sql)
         return json.dumps(result, default=str)
@@ -87,4 +107,4 @@ def execute_sql(db_key: str, sql: str) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run()
+    mcp.run(transport="streamable-http")

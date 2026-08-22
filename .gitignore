@@ -22,6 +22,10 @@ outputs/charts/*.png
 ngrok.exe
 ngrok.zip
 
+# MCP server runtime logs
+tools/*.log
+tools/*.log.err
+
 # IDE
 .vscode/
 *.suo

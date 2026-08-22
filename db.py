@@ -21,7 +21,7 @@ def get_conn_str(db_key: str) -> str:
     if not db_name:
         raise ValueError(f"Unknown database key: '{db_key}'. Available: {list(DATABASES.keys())}")
     return (
-        f"DRIVER={{ODBC Driver 17 for SQL Server}};"
+        f"DRIVER={{ODBC Driver 18 for SQL Server}};"
         f"SERVER={SERVER},{PORT};"
         f"DATABASE={db_name};"
         f"UID={USER};"
