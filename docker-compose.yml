@@ -1,19 +1,4 @@
 services:
-  mcp-mssql:
-    build: .
-    container_name: tci-mcp-mssql
-    restart: unless-stopped
-    command: ["python", "mcp_server.py"]
-    env_file:
-      - .env
-    environment:
-      MCP_HOST: 0.0.0.0
-      MCP_PORT: 8765
-    ports:
-      # Bind to loopback only — matches the current native setup where
-      # the server is reachable at 127.0.0.1:8765 and nowhere else.
-      - "127.0.0.1:8765:8765"
-
   mcp-analyst:
     build: .
     container_name: tci-mcp-analyst

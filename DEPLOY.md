@@ -5,21 +5,24 @@ This document is self-contained — no prior context about the app is assumed.
 
 ## 1. What you're installing
 
-Three independent services, built from one shared Docker image, that give
+Two independent services, built from one shared Docker image, that give
 read-only access to the TMW (operations) and TFW (maintenance) SQL Server
 databases:
 
 | Service       | File             | Protocol       | Port |
 |---------------|------------------|----------------|------|
-| `mcp-mssql`   | `mcp_server.py`  | MCP over HTTP  | 8765 |
 | `mcp-analyst` | `mcp_analyst.py` | MCP over HTTP  | 8767 |
 | `api`         | `api.py`         | REST (FastAPI) | 8000 |
 
-All three are **read-only** against the two databases — none of them can
-run INSERT/UPDATE/DELETE or any DDL. That's enforced in the application
-code (`mcp_server.py`, `api.py`), not by database permissions, so the SQL
-login used still only needs read access as a defense-in-depth measure —
-ask the app owner (William Cowart) if you need the exact required grants.
+Both are **read-only** against the two databases — neither can run
+INSERT/UPDATE/DELETE or any DDL. That's enforced in the application code
+(`api.py`), not by database permissions, so the SQL login used still only
+needs read access as a defense-in-depth measure — ask the app owner
+(William Cowart) if you need the exact required grants.
+
+**Note:** the raw mssql MCP (`mcp_server.py`, port 8765) used to live here
+too but has moved to its own repo/install — see the `MCP` repo and its own
+`DEPLOY.md`. It can be installed independently of this one.
 
 ## 2. Network requirement — read this first
 
@@ -98,11 +101,11 @@ chmod 600 .env
 
 ## 5. Decide network exposure — important
 
-By default, `docker-compose.yml` publishes all three ports bound to
+By default, `docker-compose.yml` publishes both ports bound to
 `127.0.0.1` only — meaning **only the server itself** can reach them, not
 other machines on the office network. This is the safe default because
-**none of the three services have authentication** — anyone who can reach
-a published port has full read access to TMW/TFW data.
+**neither service has authentication** — anyone who can reach a published
+port has full read access to TMW/TFW data.
 
 - **If only this server needs to use them** (e.g., it also runs the
   client that calls these tools): leave the defaults as-is. Nothing
@@ -111,7 +114,7 @@ a published port has full read access to TMW/TFW data.
   (e.g., someone's laptop running a client that talks to this server):
   in `docker-compose.yml`, change the relevant `ports:` lines from
   `127.0.0.1:PORT:PORT` to `PORT:PORT`, **and** add host firewall rules
-  restricting inbound access on 8765/8767/8000 to specific known source
+  restricting inbound access on 8767/8000 to specific known source
   IPs. Do not open these ports to the general office network or the
   internet without that restriction.
 
@@ -126,7 +129,7 @@ docker compose up -d --build
 ```
 
 This builds one shared image (Python 3.12 + Microsoft ODBC Driver 18 +
-`requirements.txt`) and starts all three containers. All ODBC/driver
+`requirements.txt`) and starts both containers. All ODBC/driver
 dependencies are baked into the image — no separate ODBC driver install
 needed on the host.
 
@@ -136,11 +139,10 @@ needed on the host.
 docker compose ps
 ```
 
-All three should show `Up`, not `Restarting`. If any is `Restarting`,
+Both should show `Up`, not `Restarting`. If either is `Restarting`,
 check its logs:
 
 ```bash
-docker compose logs --tail=50 mcp-mssql
 docker compose logs --tail=50 mcp-analyst
 docker compose logs --tail=50 api
 ```
@@ -160,7 +162,7 @@ curl http://127.0.0.1:8000/tfw/tables
 
 ## 8. Auto-start on boot
 
-`docker-compose.yml` already sets `restart: unless-stopped` on all three
+`docker-compose.yml` already sets `restart: unless-stopped` on both
 services, so they come back automatically whenever the Docker daemon
 restarts. Just make sure the Docker service itself is enabled to start on
 boot:
